@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+*.local
+.DS_Store
+Thumbs.db
+
+# Figma exports (reference only, not part of the build)
+figma-design/
+new-figma-design/
+
+# Reference project
+Zaralm-Personal/
