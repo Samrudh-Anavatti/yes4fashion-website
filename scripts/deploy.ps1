@@ -54,7 +54,7 @@ $deploymentName = "yes4fashion-deploy-$(Get-Date -Format 'yyyyMMdd-HHmm')"
 $infraDeployment = az deployment group create `
     --name $deploymentName `
     --resource-group $ResourceGroup `
-    --template-file "../infra/main.bicep" `
+    --template-file (Join-Path $PSScriptRoot "../infra/main.bicep") `
     --parameters `
         appName=$AppName `
         environment=$Environment `
@@ -67,34 +67,38 @@ if (!$infraDeployment -or $infraDeployment.properties.provisioningState -ne "Suc
     exit 1
 }
 
-$storageAccountName = $infraDeployment.properties.outputs.storageAccountName.value
-$staticWebsiteUrl = $infraDeployment.properties.outputs.staticWebsiteUrl.value
+$staticWebAppName = $infraDeployment.properties.outputs.staticWebAppName.value
+$defaultHostname = $infraDeployment.properties.outputs.defaultHostname.value
 
 Write-Host ""
 Write-Host "Infrastructure Deployed:" -ForegroundColor Green
-Write-Host "  Storage Account: $storageAccountName"
-Write-Host "  Website URL: $staticWebsiteUrl"
+Write-Host "  Static Web App: $staticWebAppName"
+Write-Host "  Hostname: $defaultHostname"
 
 # Step 3: Build Frontend
 Write-Host ""
 Write-Host "=== STEP 3: Build Frontend ===" -ForegroundColor Green
-Push-Location "../frontend"
+Push-Location (Join-Path $PSScriptRoot "../frontend")
 
 npm install
 npm run build
 
 Pop-Location
 
-# Step 4: Enable Static Website & Upload
+# Step 4: Deploy to Azure Static Web Apps
 Write-Host ""
-Write-Host "=== STEP 4: Deploy to Azure Storage ===" -ForegroundColor Green
-$storageKey = (az storage account keys list --resource-group $ResourceGroup --account-name $storageAccountName --query '[0].value' --output tsv)
-az storage blob service-properties update --account-name $storageAccountName --account-key "$storageKey" --static-website --index-document "index.html" --404-document "index.html"
-az storage blob upload-batch --account-name $storageAccountName --account-key "$storageKey" --destination "`$web" --source "../frontend/dist" --overwrite
+Write-Host "=== STEP 4: Deploy to Azure Static Web Apps ===" -ForegroundColor Green
+$deployToken = (az staticwebapp secrets list --name $staticWebAppName --resource-group $ResourceGroup --query "properties.apiKey" --output tsv)
+$distPath = Join-Path $PSScriptRoot "../frontend/dist"
+npx --yes @azure/static-web-apps-cli deploy $distPath --deployment-token $deployToken --env production
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green
 Write-Host "Deployment Complete!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "Access your website at: $staticWebsiteUrl" -ForegroundColor Cyan
+Write-Host "Access your website at: https://$defaultHostname" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Custom domain tip:" -ForegroundColor Yellow
+Write-Host "  In Namecheap, add a CNAME record pointing your domain to: $defaultHostname"
+Write-Host "  Then run: az staticwebapp hostname set --name $staticWebAppName --resource-group $ResourceGroup --hostname <your-domain>"

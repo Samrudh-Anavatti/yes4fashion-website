@@ -1,6 +1,7 @@
-import { womensWear, mensWear, kidsWear } from '@/data/content';
+import { featuredProducts } from '@/data/content';
 import Header from '@/components/Header';
 import About from '@/components/About';
+import Deals from '@/components/Deals';
 import Collections from '@/components/Collections';
 import Classes from '@/components/Classes';
 import Store from '@/components/Store';
@@ -12,7 +13,8 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <Header />
       <About />
-      <Collections womensWear={womensWear} mensWear={mensWear} kidsWear={kidsWear} />
+      <Deals />
+      <Collections featured={featuredProducts} />
       <Classes />
       <Store />
       <Contact />

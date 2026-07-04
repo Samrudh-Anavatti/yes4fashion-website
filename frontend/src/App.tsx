@@ -1,14 +1,10 @@
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import Home from '@/pages/Home';
-import WomensWear from '@/pages/WomensWear';
-import MensWear from '@/pages/MensWear';
-import KidsWear from '@/pages/KidsWear';
+import OurCollection from '@/pages/OurCollection';
 
 const router = createBrowserRouter([
   { path: '/', Component: Home },
-  { path: '/womens-wear', Component: WomensWear },
-  { path: '/mens-wear', Component: MensWear },
-  { path: '/kids-wear', Component: KidsWear },
+  { path: '/collection', Component: OurCollection },
 ]);
 
 export default function App() {

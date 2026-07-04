@@ -39,7 +39,7 @@ export default function CollectionPage({ title, gradient, categories }: Collecti
           {categories.map((category, categoryIndex) => (
             <div key={categoryIndex} className="mb-32 last:mb-16">
               <div className="relative mb-12">
-                <div className={`absolute inset-0 ${gradient} opacity-40 h-32 -z-10`} />
+                <div className={`absolute inset-0 ${category.gradient ?? gradient} opacity-40 h-32 -z-10`} />
                 <h2
                   className="text-2xl tracking-wide text-center py-8 uppercase"
                   style={{ color: category.color }}
